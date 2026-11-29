@@ -4,12 +4,15 @@
     // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
-
         
-
-
-
-
+        {
+            "name": "Python Debugger: Current File with Arguments",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "console": "integratedTerminal",
+            "args": "${command:pickArgs}"
+        },
         {
             "name": "Python Debugger: Debug features.py",
             "type": "debugpy",
@@ -17,9 +20,13 @@
             "program": "${workspaceFolder}/scripts/hmmer_features/features.py",
             "console": "integratedTerminal",
             "cwd": "${workspaceFolder}/scripts/hmmer_features",
-            "args": ["-d", "${workspaceFolder}/scripts/hmmer_features/testing/dummy_testing/hmmer_results", "-o", "${workspaceFolder}/scripts/hmmer_features/testing/hmmer_pics/"]
+            "args": [
+                "-d",
+                "${workspaceFolder}/scripts/hmmer_features/testing/dummy_testing/hmmer_results",
+                "-o",
+                "${workspaceFolder}/scripts/hmmer_features/testing/hmmer_pics/"
+            ]
         },
-
         {
             "name": "Python Debugger: Debug json_to_tab.py",
             "type": "debugpy",
@@ -27,9 +34,11 @@
             "program": "${workspaceFolder}/scripts/HMMER_api_json_to_tab/json_to_tab.py",
             "console": "integratedTerminal",
             "cwd": "${workspaceFolder}/scripts/HMMER_api_json_to_tab",
-            "args": ["-d", "${workspaceFolder}/scripts/HMMER_api_json_to_tab/test_2"]
+            "args": [
+                "-d",
+                "${workspaceFolder}/scripts/HMMER_api_json_to_tab/test_2"
+            ]
         },
-
         {
             "name": "Python Debugger: debug protein_properties.py",
             "type": "debugpy",
@@ -37,7 +46,21 @@
             "program": "${workspaceFolder}/scripts/protein_properties/protein_properties_v2.py",
             "console": "integratedTerminal",
             "cwd": "${workspaceFolder}/scripts/protein_properties/",
-            "args": ["${workspaceFolder}/scripts/protein_properties/debugging/7.1_3_final_aeggero_all_outgroups_pula.fasta"]
+            "args": [
+                "${workspaceFolder}/scripts/protein_properties/debugging/7.1_3_final_aeggero_all_outgroups_pula.fasta"
+            ]
+        },
+        {
+            "name": "Python Debugger: debug metadata_merger.py",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/scripts/NCBI_taxonomy/helpers/csv_merger/metadata_merger.py",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/scripts/NCBI_taxonomy/helpers/csv_merger/testing/",
+            "args": [
+                "-m", "irplac.csv", "-p", "basidiomycota_taxonomy.csv", "-o", "testing_res.csv"
+                
+            ]
         },
     ]
 }
