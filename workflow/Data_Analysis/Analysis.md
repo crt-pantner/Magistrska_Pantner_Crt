@@ -112,3 +112,41 @@ python ../scripts/NCBI_taxonomy/helpers/csv_merger/metadata_merger.py -p cleanin
 ```
 
 Naslednji korak je, da k vsakemu organizmu definiramo barvo. Barve smo izbrali s pomočjo spletnega orodja "I Want HUE", ki nam na podlagi vnesene številke vrne barve. Barve, ki smo jih uporabili so shranjene v `data/colors.txt`
+
+### Dodajanje HMMER slik.
+
+Najprej moramo vse slike kopirati v direktorij.
+
+``` 
+for file in cleaning/aegerolysins/3_hmmer/hmmer_pics/*.svg; cp $file tree/tree_viewer/aegerolysins/hmmer_pictures/; end
+
+for file in cleaning/aegerolysins/6_pleurotus_pulmonarius/HMMER/hmmer_pics/*.svg; cp $file tr
+ee/tree_viewer/aegerolysins/hmmer_pictures/; end
+
+for file in cleaning/aegerolysins/7_outgroups/HMMER/hmmer_pics/*.svg; cp $file tree/tree_viewer/aegerolysins/hmmer_pictures/; end
+```
+
+
+Nato datoteke preimenujemo - odstranimo vse "|" znake in jih nadomestimo z "_":
+
+rename '|' '_' ./*
+
+Nato sledi pretvarjanje v PDF, saj se pri risanju SVG datotek v TreeViewerju sicer ne pokažejo celotne domene
+
+```
+for file in tree/tree_viewer/aegerolysins/hmmer_pictures/*.svg; set base (basename $file .svg); echo $base; rsvg-convert --format=pdf $file -o tree/tree_viewer/aegerolysins/hmmer_pictures/$base.pdf; end
+```
+
+Nato pa moramo datoteke še skompresirati.
+
+``` 
+zip tree/tree_viewer/aegerolysins/hmmer_pics.zip tree/tree_viewer/aegerolysins/hmmer_pictures/*
+```
+
+
+
+
+
+
+
+
