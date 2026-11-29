@@ -70,20 +70,38 @@ seqkit watch
  
 GenePainter je zelo muhast program, zato smo ga morali tretirati nekoliko drugače. GenePainter potrebuje za svoj vnos datoteke gff3, ki se v imenu popolnoma ujemajo z glavami fasta v datoteki s poravnavo več zaporedij. Hkrati ima GenePainter omejeno število znakov, ki jih lahko prikaže na grafu, zato smo najprej s pomočjo #TODO custom made programa iz datotek gff3 datotek posameznega proteina izločili samo vnose, ki so se ujemali z našim protein ID-ji prisotnimi v poravnavi. Program nato poišče gff3 datoteko za posamezen protein, ga "prevede" v format, ki ga GenePainter sprejme, ter nato sharni v novo GFF datoteko. Pri tem skrajša ime proteina na kratko ime organizma ter protein id. Hkrati program nato izpiše še novo MSA datoteko, v kateri spremeni fasta glavo posameznega proteina na način, da se popolnoma ujema z imenom novonastale GFF datoteke. Datoteke MSA in GFF nato služijo kot vhodne datoteke za GenePainter.
 
-```bash
-mkdir -p test
-python /run/media/crt/Crt_Omarchy/@home/crt-desktop/Development/Magistrska_Pantner_Crt/scripts/gene_painter_extraction_script/gene_painter_extraction.py --msa ../alignment_renamed.fasta --gff /run/media/crt/Crt_Omarchy/@home/crt-desktop/Databases/basidiomycota_download_merged/ --o "test" -a "test" -d /run/media/crt/Crt_Omarchy/@home/crt-desktop/Databases/gffutils_databases/
-mv test/ results/
+Ker uporabljamo FoldMason se zadeve še malenkost dodatno zakomplicirajo - FoldMason kot vhodne datoteke uporabi datoteke, nastale s pomočjo AlphaFold serverja. Slednji ne dovoli nobienih znakov, razen alfanumeričnih in podčrtaja, hkrati pa pripne k imenu preddpono "fold_" in priponko "models_0", zato tudi proteini dobijo v novi poravnavi podobna imena, ki jih moramo spremeniti nazaj v originalna imena, kot se pojavljajo v prvotnih JGI datotekah.
+
+S pomočjo skripte, ki nam pripravi sekvence za nalaganje na AlphaFold server lahko pridobimo mapiranje med originalnimi imeni in alphafold imeni:
+
+```fish
+# Inside the /results/gene_painter/ directory
+python ../../scripts/alphafold_job_maker/alphafold_job_maker.py ../../results/cleaning/aegerolysins/8_seqdupes/8.3_final_aegerolysins_deduplicated_seqs.fasta
+rm job*
 ```
+
+Nato moramo pregledati datoteko in popraviti nekatera imena (predvsem se je tukaj zataknilo zaradi Pleurotus pulmonarius sekvenc, tako da smo te popravili ročno s pomočjo excela.)
+
+Ko se prepričamo, da so vsa mapiranja med "AlphaFold" imeni in originalnimi imeni pravilna, lahko s pomočjo seqkit preimenujemo fasta datoteke:
+```bash
+seqkit replace -p "(.+)" -r "{kv}" -k sequence_name_mapping.csv ../alignment/aegerolysins/fold_mason/good_models/gapopen_20/gapextend_4/gapext_4_aa.fa > remapped_sequences.fasta
+```
+pri tem s pomočjo "(.+)" vzamemo celotno ime proteina v FoldMason datoteki več poravnav, s pomočjo "{kv}" pa programu seqkit povemo, naj v datoteki (ki je označena z zastavico "-k") v prvem stolpcu poišče ime proteina ter ga zamenja z vrednostjo iz drugega stolpca. 
+
+
+Nato lahko poženemo skripto, ki nam pripravi datoteke za GenePainter
+```bash
+python ../../scripts/gene_painter_extraction_script/gene_painter_extraction.py --msa remapped_sequences.fasta --gff /mnt/sda2/@home/crt-desktop/Databases/basidiomycota_download_merged/ --o original_features/ -d /mnt/sda2/@home/crt-desktop/Databases/gffutils_databases/ -a normalized_features/
+```
+
 
 
 
 Naslednji korak je, da preiskusimo, ali katera izmed sekvenc zaradi svoje sestave povzroča napake pri GenePainterjevem izračunu intronskih pozicij. To smo naredili s pomočjo for zanke, ki najprej za vsak protein v novem direktoriju ustvari mapo, nato vanj prenese gff datoteko in hkrati iz vhodne MSA datoteke, namenjene za GenePainter izžame še sekvenco proteina. Na ta način lahko iterativno poganjamo GenePainter samo na eni sekvenci in pri tem beležimo, kateri protein se izvaja. Če je se pri nekem proteinu pojavi napaka, nam zanka to javi in lahko ta protein odstranimo iz nabora podatkov. 
 Ukaz za razhroščevanje je na voljo v `/scripts/Gene_Painter_Troubleshoot/troubleshoot_command.txt`. 
 
-Ko izolčimo proteine, lahko poženemo GenePainter z ukazom:
+Proteine izločimo tako, da odstranimo tiste gff datoteke, ki so se izpisale v "failed_sequences.txt" datoteko.Nato lahko poženemo GenePainter z ukazom:
 
 ```bash
-ruby ~/Programs/gene_painter/gene_painter.rb -i results/new_msa.fasta -p results/ --svg --svg-format both -o genepainter_res --statistics
+ruby ~/Programs/gene_painter/gene_painter.rb -i results/new_msa.fasta -p results/ --svg --svg-format both -o gene_painter_res/aegerolysins --statistics
 ```
-

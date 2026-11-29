@@ -29,11 +29,16 @@ seqkit grep -n -p $base results/new_msa.fasta > $dir/$base.fasta;
 end
 
 
-for file in (find troubleshooting/** -iname "*.gff");
-    set base $(basename $file .gff);
-    set dir $(dirname $file);
-    set fasta $(echo $dir/$base.fasta);
-    echo $base;
-    echo $file >> troubleshooting_res.txt;
-    ruby ~/Programs/gene_painter/gene_painter.rb -i $fasta -p $dir -o /dev/null >> troubleshooting_res.txt;
+for file in (find troubleshooting/** -iname "*.gff")
+    set base (basename $file .gff)
+    set dir (dirname $file)
+    set fasta "$dir/$base.fasta"
+
+    echo $base
+    echo $file >> troubleshooting_res.txt
+    ruby ~/Programs/gene_painter/gene_painter.rb -i $fasta -p $dir -o /tmp/gp_test >> troubleshooting_res.txt 2>&1
+
+    if test $status -ne 0
+        echo "FAILED: $base" | tee -a failed_sequences.txt
+    end
 end
