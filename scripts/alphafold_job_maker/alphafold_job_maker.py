@@ -68,7 +68,7 @@ def check_sequence_name(original_seq_rec, new_seq_rec):
 
 def save_name_mapping(old_name, new_name):
     with open("sequence_name_mapping.csv", "a") as outfile:
-        outfile.write(f"{old_name},fold_{new_name}_model_0\n")
+        outfile.write(f"fold_{new_name}_model_0\t{old_name}\n")
     
 def job_creator(seq_record):
     job = {
